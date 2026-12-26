@@ -31,7 +31,10 @@ public class FileInfo extends SettingsInfo {
     }
 
     public static @Nullable FileInfo of(@NotNull VirtualFile file, @NotNull Project project) {
-        @Nullable Document document = ReadAction.compute(() -> FileDocumentManager.getInstance().getDocument(file));
+        @Nullable Document document = FileDocumentManager.getInstance().getCachedDocument(file);
+        if (document == null) {
+            document = ReadAction.compute(() -> FileDocumentManager.getInstance().getDocument(file));
+        }
         if (document == null) {
             return null;
         }
